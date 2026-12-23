@@ -608,7 +608,7 @@ let tDt=.016,slow=0;
 /* Game time follows real time in small steps, even at a low frame rate. */
 function advance(n){let left=Math.min(2,Math.max(0,(n-last)/1000)||.016);last=n;while(left>.0001){const d=Math.min(.05,left);step(d);left-=d}}
 /* A hidden tab or locked screen stops drawing; keep the crew's clock and the connection going as long as the device allows. */
-const beat=setInterval(()=>{if(ctx.signal.aborted)return clearInterval(beat);const n=performance.now();if(!window.__test&&document.hidden&&net.on&&n-last>200)advance(n)},250);
+const beat=setInterval(()=>{if(ctx.signal.aborted)return clearInterval(beat);const n=performance.now();if(!window.__test&&net.on&&n-last>350)advance(n)},250);
 function frame(n){if(ctx.signal.aborted)return;requestAnimationFrame(frame);const raw=(n-last)/1000||.016,dt=Math.min(.05,raw);advance(n);draw(dt,T0);
  /* keep it smooth on slower phones by drawing fewer pixels */
  slow=raw>.036&&raw<.5?slow+raw:Math.max(0,slow-raw*.7);if(slow>2.5&&PR>.8){PR=Math.max(.8,PR*.8);slow=0;W=0}}
