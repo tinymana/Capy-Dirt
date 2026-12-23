@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Capy Dirt">
-<meta name="theme-color" content="#2b1a10">
+<meta name="theme-color" content="#3a0b2a">
 <style>
 /* One fixed daytime palette in both themes: it is a sunny building site. */
 :root{color-scheme:light;--ink:#3b2314;--paper:#fffaf0;--red:#e8452c;--sun:#ffc928;--sky:#7ed3ea;--dirt:#9c5f35;--grass:#6fb544;--line:#e6d6bd}
@@ -99,8 +99,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #1674d1;outline-offse
 .old .only-new,.new .only-old{display:none!important}
 .bigb{color:#a8390a}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--sky);z-index:9;font:400 34px "Lilita One",sans-serif}
-#menu h1{-webkit-text-stroke:0;margin:0}#menu h1 img{display:block;width:min(440px,94vw);max-height:36vh;object-fit:contain;height:auto;margin:0 auto;filter:drop-shadow(0 8px 10px #0004)}
-:root{--ink:#2b1a10;--paper:#fff6e2;--red:#ff7a1a;--sun:#ffc928;--line:#e9d3a6;--sky:#8fd3ff}
+#menu h1{-webkit-text-stroke:0;margin:0}#menu h1 img{display:block;width:min(380px,66vw);max-height:36vh;object-fit:contain;height:auto;margin:0 auto;filter:drop-shadow(0 8px 10px #0004)}
+:root{--ink:#3a0b2a;--paper:#fff6e2;--red:#ff7a1a;--sun:#ffc928;--line:#e9d3a6;--sky:#8fd3ff}
 .card{border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink)}
 button{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 3px 0 #ffffff8c}button:active{box-shadow:0 1px 0 var(--ink)}
 .go,.sun,.grass,.act.dig,.act.dump,.act.put,.mode button{background:linear-gradient(var(--a),var(--a) 45%,var(--b))}
@@ -111,10 +111,10 @@ button{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 3px 0 #
 #clock,.sw,.badge,#mini{border:3px solid var(--ink)}.badge{border-left:10px solid var(--pc)}.pad{border-width:5px;box-shadow:0 0 0 3px var(--ink)}
 .bar i{background:#35a02e}#tray button{box-shadow:0 3px 0 var(--ink)}
 .capy #pick,.capy #sites,.capy #online,.old #pick,.old #sites,.old #online{background:#8fd3ff}
-#pick::before,#sites::before,#online::before{content:"";flex:none;width:100vw;height:14px;margin:-20px 0 14px;background:repeating-linear-gradient(-45deg,#ffc928 0 18px,#2b1a10 18px 36px)}
+#pick::before,#sites::before,#online::before{content:"";flex:none;width:100vw;height:14px;margin:-20px 0 14px;background:repeating-linear-gradient(-45deg,#ffc928 0 18px,#3a0b2a 18px 36px)}
 .real #pick,.real #sites,.real #online{background:#d9c3a0}
 .new #hud .pad{background:#0004}.new #menu{padding-top:14px}
-@media(min-aspect-ratio:1/1){.new #menu{flex-direction:row;align-items:center;justify-content:space-around}.new #menu>.card{width:min(430px,48vw);max-height:96vh;overflow-y:auto}#menu h1 img{width:min(46vw,620px);max-height:70vh}.old #menu{flex-direction:row;align-items:center;justify-content:space-around}.old #menu>.card{width:min(430px,48vw)}}
+@media(min-aspect-ratio:1/1){.new #menu{flex-direction:row;align-items:center;justify-content:space-around}.new #menu>.card{width:min(430px,48vw);max-height:96vh;overflow-y:auto}#menu h1 img{width:min(42vw,560px);max-height:78vh}.old #menu{flex-direction:row;align-items:center;justify-content:space-around}.old #menu>.card{width:min(430px,48vw)}}
 .mode small{font-family:Nunito,sans-serif}.new .chips{flex-wrap:wrap}.new .chips{gap:5px}.new .chips button{padding:4px;font-size:13.5px;border-width:2px}
 .split::after{z-index:-1;content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink)}
 </style></head><body>
@@ -122,7 +122,7 @@ button{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 3px 0 #
 <canvas id="c" aria-label="Building site"></canvas>
 
 <div class="scr" id="menu">
-  <div><h1><img src="logo.webp" alt="Capy Dirt" width="1100" height="550"></h1><span class="sub" id="crewline">Dig it, haul it, build it</span></div>
+  <div><h1><img src="logo.webp" alt="Capy Dirt" width="900" height="833"></h1><span class="sub" id="crewline">Dig it, haul it, build it</span></div>
   <div class="card">
     <div><b id="pl">Players on this screen</b><div class="seg" id="seg" role="group" aria-labelledby="pl" style="margin-top:6px"></div></div>
     <div class="mode"><button class="go" id="bTimed">Beat the clock<small>Copy the plan in time</small></button><button class="grass" id="bFree">Free build<small>Make anything you like</small></button></div>

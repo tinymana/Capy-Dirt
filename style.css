@@ -1,7 +1,7 @@
-/* Capy Dirt website. Mobile first; matches the game's hazard yellow, lime and dark brown ink, on a deep dirt brown. */
+/* Capy Dirt website. Mobile first; matches the game's hazard yellow, lime and dark brown ink, on a deep island-dirt red. */
 :root {
-  --mango: #ffc928; --orange: #ffb02e; --coral: #ff6f61; --pink: #ff4fa3; --cream: #fff6e5; --ink: #2b1a10;
-  --teal: #2bb3b1; --deep: #5a3218; --deeper: #2b1a10; --sky: #9be7ff; --green: #8be05a; --lime: #7ed321;
+  --mango: #ffc928; --orange: #ffb02e; --coral: #ff6f61; --pink: #ff4fa3; --cream: #fff6e5; --ink: #3a0b2a;
+  --teal: #2bb3b1; --deep: #7a2c1e; --deeper: #3a0b2a; --sky: #9be7ff; --green: #8be05a; --lime: #7ed321;
   --r: 22px;
 }
 * { box-sizing: border-box; }
@@ -28,7 +28,7 @@ kbd { font: 900 13px Nunito, sans-serif; background: #fff; color: var(--ink); bo
 
 /* Nav */
 .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 8px max(14px, env(safe-area-inset-left)) 8px max(14px, env(safe-area-inset-right));
-  background: rgba(90, 50, 24, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 3px solid var(--ink); }
+  background: rgba(122, 44, 30, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 3px solid var(--ink); }
 .nav-brand img { height: 50px; width: auto; }
 .nav-links { display: flex; gap: 18px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .nav-links a { color: #fff; text-decoration: none; white-space: nowrap; font-size: 15px; opacity: .92; }
@@ -39,17 +39,17 @@ kbd { font: 900 13px Nunito, sans-serif; background: #fff; color: var(--ink); bo
 .hero { position: relative; min-height: min(92vh, 820px); display: grid; place-items: center; text-align: center; overflow: hidden; padding: 40px 18px 56px; }
 .hero-bg { position: absolute; inset: 0; }
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 40%; }
-.hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(90, 50, 24, .05), rgba(90, 50, 24, .5) 55%, var(--deep)); }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(122, 44, 30, .05), rgba(122, 44, 30, .5) 55%, var(--deep)); }
 .hero-inner { position: relative; max-width: 820px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .hero-logo { width: min(460px, 82vw); height: auto; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35)); animation: bob 4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(-1deg); } }
 .tagline { margin: -4px 0 0; font: 400 clamp(22px, 4vw, 32px)/1 "Lilita One", sans-serif; color: var(--cream); background: linear-gradient(#ff9a3c, #f2600c);
   border: 4px solid var(--ink); border-radius: 16px; padding: 8px 20px; box-shadow: 0 6px 0 var(--ink); text-shadow: 0 2px 0 var(--ink); }
-.lede { max-width: 640px; font-size: clamp(17px, 2.4vw, 20px); text-shadow: 0 2px 6px rgba(43, 26, 16, .95); margin: 6px 0; }
+.lede { max-width: 640px; font-size: clamp(17px, 2.4vw, 20px); text-shadow: 0 2px 6px rgba(58, 11, 42, .95); margin: 6px 0; }
 .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .hero-meta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 14px; }
-.pill { background: rgba(43, 26, 16, .8); border: 2px solid rgba(255, 255, 255, .45); border-radius: 99px; padding: 4px 12px; }
-.latest a { color: #fff; text-shadow: 0 2px 4px rgba(43, 26, 16, .9); }
+.pill { background: rgba(58, 11, 42, .8); border: 2px solid rgba(255, 255, 255, .45); border-radius: 99px; padding: 4px 12px; }
+.latest a { color: #fff; text-shadow: 0 2px 4px rgba(58, 11, 42, .9); }
 
 /* Play-here panel */
 .play-panel { padding: 24px 16px 40px; max-width: 1200px; margin: 0 auto; }
@@ -111,7 +111,7 @@ section { padding: 64px 18px; }
 @media (max-width: 520px) { .steps { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .step p { font-size: 14px; } .step h3 { font-size: 22px; } .step img { border-radius: 20px; } }
 
 /* Race */
-.race { background: linear-gradient(var(--deep), #7a4522 45%, var(--deep)); }
+.race { background: linear-gradient(var(--deep), #a3422a 45%, var(--deep)); }
 .race-grid { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; align-items: center; }
 @media (min-width: 900px) { .race-grid { grid-template-columns: 1.5fr 1fr; } }
 .race-main { width: 100%; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 10px 0 var(--ink); transform: rotate(-1deg); }
@@ -149,10 +149,10 @@ section { padding: 64px 18px; }
 .crew-grid img { width: 70%; aspect-ratio: 1; object-fit: cover; margin: 0 auto 10px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 0 0 0 4px var(--c, #fff) inset; }
 .crew-grid figcaption { display: flex; flex-direction: column; gap: 2px; }
 .crew-grid b { font: 400 22px "Lilita One", sans-serif; }
-.crew-grid span { font-size: 14px; color: #6b4a30; }
+.crew-grid span { font-size: 14px; color: #6b3a4c; }
 
 /* Phones */
-.phones { text-align: center; background: linear-gradient(var(--deep), #7a4522 50%, var(--deep)); }
+.phones { text-align: center; background: linear-gradient(var(--deep), #a3422a 50%, var(--deep)); }
 .phone-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
 .phone-row img { width: min(260px, 42vw); border: 4px solid var(--ink); border-radius: 30px; box-shadow: 0 10px 0 var(--ink); }
 .phone-row img:first-child { transform: rotate(-2deg); } .phone-row img:last-child { transform: rotate(2deg); }
@@ -161,9 +161,9 @@ section { padding: 64px 18px; }
 .final-cta { position: relative; overflow: hidden; text-align: center; min-height: 460px; display: grid; place-items: center; }
 .final-bg { position: absolute; inset: 0; }
 .final-bg img { width: 100%; height: 100%; object-fit: cover; }
-.final-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--deep), rgba(90, 50, 24, .35) 35%, rgba(90, 50, 24, .35) 65%, var(--deep)); }
+.final-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--deep), rgba(122, 44, 30, .35) 35%, rgba(122, 44, 30, .35) 65%, var(--deep)); }
 .final-inner { position: relative; display: grid; justify-items: center; gap: 14px; }
-.final-inner .fineprint { text-shadow: 0 2px 6px rgba(43, 26, 16, .95); }
+.final-inner .fineprint { text-shadow: 0 2px 6px rgba(58, 11, 42, .95); }
 
 /* Capy Dirt */
 .stripe { height: 18px; padding: 0; background: repeating-linear-gradient(-45deg, var(--mango) 0 24px, var(--ink) 24px 48px); border-block: 3px solid var(--ink); }
@@ -180,7 +180,7 @@ section { padding: 64px 18px; }
 .crew-grid img { width: 100%; aspect-ratio: 1; border-radius: 14px; box-shadow: none; }
 .looks { max-width: 900px; margin: 34px auto 0; text-align: center; }
 .phone-row img { width: min(230px, 29vw); border-radius: 22px; }
-.final-bg::after { background: linear-gradient(var(--deep), rgba(43, 26, 16, .1) 22%, rgba(43, 26, 16, .1) 55%, var(--deep)); }
+.final-bg::after { background: linear-gradient(var(--deep), rgba(58, 11, 42, .1) 22%, rgba(58, 11, 42, .1) 55%, var(--deep)); }
 .final-cta { min-height: min(56vw, 640px); place-items: end center; }
 .final-inner h2 { margin: 0; }
 @media (max-width: 700px) { .hero-art { height: 56.3vw; } .hero .tagline { margin-top: -20px; } .final-cta { min-height: 420px; } .final-bg img { object-position: 78% 20%; } }
@@ -188,3 +188,12 @@ section { padding: 64px 18px; }
 .hero-h img { width: 100%; min-width: 100%; }
 @media (min-width: 900px) { .shots:not(.five) { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 700px) { .phone-row { gap: 10px; } .phone-row img { width: 28vw; border-width: 3px; border-radius: 14px; } }
+
+.hero-pic { position: relative; } .hero-pic h1 { margin: 0; }
+.hero .hero-art { min-width: 100%; height: min(56.3vw, 80vh); object-position: 50% 30%; }
+.hero-pic .hero-logo { position: absolute; left: 21%; top: 2%; width: min(27vw, 40vh); }
+.final-inner h2 { text-shadow: 0 4px 0 var(--ink), 0 0 18px rgba(58, 11, 42, .8); }
+.nav-brand img { height: 54px; }
+@media (max-width: 700px) { .hero .hero-art { height: 56.3vw; } .hero-pic .hero-logo { position: relative; left: auto; top: auto; width: 58vw; margin: -42px auto 0; } .hero .tagline { margin-top: 4px; } .final-bg img { object-position: 20% 20%; } }
+.hero-pic { width: 100%; }
+.hero { grid-template-columns: minmax(0, 1fr); }

@@ -4,6 +4,7 @@
     { "version": "0.3.0", "date": "2026-12-23", "title": "Welcome to the Capy Club!", "items": [
       { "tag": "new", "text": "The game is now Capy Dirt, with a new look to match Capy Kart. Capys drive the machines, and the whole gang cheers when you finish." },
       { "tag": "new", "text": "The duck pond is now a Capy hot spring. Yes, with oranges." },
+      { "tag": "new", "text": "Capy has his shades and island shirt on, the crew has lime vests, and the dump truck has a teal cab." },
       { "tag": "new", "text": "Place a Capy anywhere in free build." },
       { "tag": "new", "text": "Capy Dirt has its own website." }
     ] },
