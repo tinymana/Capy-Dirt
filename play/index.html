@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Capy Dirt</title>
+<meta name="claude:search" content="Capy Dirt is a 3D digging and building game for one to four players. Drive a digger, bulldozer or dump truck, move dirt to match a building plan before the clock runs out, or shape anything in free build. Bright low-poly Capy Kart style with capybara crew in hard hats, five locations, weather and driver's seat cameras, plus Realistic and Retro looks. Also called a dirt mover, bulldozer or construction sandbox game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="icon" type="image/png" href="../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capy Dirt">
+<meta name="theme-color" content="#2b1a10">
+<style>
+/* One fixed daytime palette in both themes: it is a sunny building site. */
+:root{color-scheme:light;--ink:#3b2314;--paper:#fffaf0;--red:#e8452c;--sun:#ffc928;--sky:#7ed3ea;--dirt:#9c5f35;--grass:#6fb544;--line:#e6d6bd}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.02;margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:14px;min-height:46px;padding:8px 16px;background:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+button:focus-visible,input:focus-visible{outline:4px solid #1674d1;outline-offset:2px}
+.go{background:var(--red);color:#fff}.sun{background:var(--sun)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* screens */
+.scr{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:20px 16px 28px;z-index:5}
+.card{background:var(--paper);border-radius:24px;padding:18px;width:min(460px,100%);box-shadow:0 8px 0 #3b231433}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1}
+#menu{justify-content:space-between;gap:16px}
+#menu h1{font-size:clamp(64px,19vw,120px);color:var(--sun);text-align:center;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin-top:2vh}
+#menu .sub{display:block;width:max-content;max-width:100%;margin:8px auto 0;background:var(--ink);color:#fff;padding:4px 14px;border-radius:10px;font-size:16px}
+#menu .card>*+*{margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg button{padding:0;font:400 24px "Lilita One",sans-serif;box-shadow:inset 0 0 0 3px var(--line)}
+.seg button[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode button{padding:14px 8px;font:400 23px/1.05 "Lilita One",sans-serif}
+.mode small{display:block;font:700 14px/1.25 Nunito;margin-top:5px}
+.grass{background:#3f7d23;color:#fff}
+.note{font-size:14px;margin:0}
+#pick,#sites,#online{background:var(--sky)}
+#pick>*,#sites>*{width:min(900px,100%)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.head h2{font-size:32px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.grid button{padding:0 0 10px;overflow:hidden;text-align:left;background:var(--paper)}
+.grid canvas{width:100%;aspect-ratio:3/2;display:block;background:#bfe8f3}
+.grid b,.grid span{display:block;padding:0 12px}.grid b{font:400 20px "Lilita One",sans-serif;margin-top:8px}.grid span{font-size:14px}
+.stars{letter-spacing:2px;color:#c2410c}
+.sw{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:14px;padding:10px 14px}
+.sw input{width:28px;height:28px;accent-color:var(--red);flex:none}
+.code{font:400 46px "Lilita One",sans-serif;text-align:center;letter-spacing:4px;background:var(--sun);border-radius:16px;padding:6px}
+#online .card>*+*{margin-top:12px}
+#codeIn{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font:400 26px "Lilita One",sans-serif;text-transform:uppercase;background:#fff;user-select:text;-webkit-user-select:text}
+/* in game */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
+#hud button,#hud .pad{pointer-events:auto}
+#top{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start}
+.ic{width:46px;padding:0;flex:none;display:grid;place-items:center}
+.ic svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#clock{flex:1;max-width:330px;margin:0 auto;background:var(--paper);border-radius:14px;padding:4px 12px 8px;text-align:center}
+#clock .big{font-size:28px}#clock.low .big{color:var(--red)}
+.bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:#3f7d23;border-radius:9px}
+#mini{position:absolute;left:10px;top:66px;width:112px;padding:0;overflow:hidden;background:var(--paper);min-height:0;font-size:13px;transform-origin:0 0;transition:transform .2s}
+#mini.on{transform:scale(2.4)}#mini canvas{width:100%;display:block;background:#bfe8f3}
+#toast{position:absolute;left:50%;top:128px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:6px 14px;width:max-content;max-width:min(300px,56vw);text-align:center;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+#toast{top:174px}.multi #toast{top:120px}.mt #toast{top:70px}.wait #ctl{visibility:hidden}
+#huge{position:absolute;inset:auto 0 auto 0;top:26%;text-align:center;font-size:clamp(44px,13vw,96px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;padding:0 12px}
+#skip{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);font:400 22px "Lilita One",sans-serif}
+.cl{position:absolute;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+.cl>div{display:flex;flex-direction:column;gap:8px;align-items:center}
+.pad{width:124px;height:124px;border-radius:50%;background:#fff7;border:4px solid var(--pc);position:relative;touch-action:none;flex:none}
+.pad i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--pc);box-shadow:0 3px 0 #0004}
+.act{width:82px;height:70px;padding:0;font:400 20px "Lilita One",sans-serif;touch-action:none}
+.act.dig{background:#2f7fd6;color:#fff}.act.dump{background:#ff8f1f}.act.put{background:#3f7d23;color:#fff}
+.badge{background:var(--paper);border-left:10px solid var(--pc);padding:4px 10px;min-height:48px;width:124px;text-align:left;font-size:14px;line-height:1.2}
+.badge .bar{height:9px;margin-top:3px}.badge .bar i{background:var(--dirt)}
+.multi .cl{flex-direction:column-reverse;align-items:center;gap:8px}
+.multi .cl>div{flex-direction:row}
+.multi .pad{width:104px;height:104px}.multi .act{width:58px;height:52px;font-size:16px}.multi .badge{width:104px;padding:4px 6px;font-size:13px}
+.multi .cl>div:first-child{flex-direction:column}
+.keys .pad,.keys .act{display:none}
+.kh{display:none;font-size:13px;background:#fffd;border-radius:8px;padding:3px 8px;max-width:190px}.keys .kh{display:block}
+#tray{position:absolute;left:0;right:0;top:66px;display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px;pointer-events:auto;touch-action:pan-x;scrollbar-width:none}
+#tray button{flex:none;font-size:14px;min-height:44px;padding:4px 12px;box-shadow:0 3px 0 #0003}
+#tray button[aria-pressed=true]{background:var(--ink);color:#fff}
+#over{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:6}
+#over .card{text-align:center;max-height:92vh;overflow:auto}#over .card>*+*{margin-top:10px}
+#over h2{font-size:36px}#over .stars{font-size:46px;line-height:1}
+/* new look */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:0 4px 5px;touch-action:pan-x}
+.chips button{flex:1 0 auto;min-height:44px;padding:4px 12px;font-size:15px;box-shadow:inset 0 0 0 2px var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.old .only-new,.new .only-old{display:none!important}
+.bigb{color:#a8390a}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--sky);z-index:9;font:400 34px "Lilita One",sans-serif}
+#menu h1{-webkit-text-stroke:0;margin:0}#menu h1 img{display:block;width:min(440px,94vw);max-height:36vh;object-fit:contain;height:auto;margin:0 auto;filter:drop-shadow(0 8px 10px #0004)}
+:root{--ink:#2b1a10;--paper:#fff6e2;--red:#ff7a1a;--sun:#ffc928;--line:#e9d3a6;--sky:#8fd3ff}
+.card{border:4px solid var(--ink);box-shadow:0 7px 0 var(--ink)}
+button{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 3px 0 #ffffff8c}button:active{box-shadow:0 1px 0 var(--ink)}
+.go,.sun,.grass,.act.dig,.act.dump,.act.put,.mode button{background:linear-gradient(var(--a),var(--a) 45%,var(--b))}
+.go{--a:#ff9a3c;--b:#f2600c}.sun{--a:#ffe14d;--b:#ffb000;background:linear-gradient(var(--a),var(--a) 45%,var(--b))}.grass,.act.put{--a:#7ddc55;--b:#35a02e;color:#fff}.act.dig{--a:#58b6ff;--b:#1d78dc}.act.dump{--a:#ffb347;--b:#f2790c;color:#fff}
+.go,.grass,.act{font-family:"Lilita One",sans-serif;font-weight:400;color:#fff;text-shadow:0 2px 0 var(--ink),1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 -1.5px 0 var(--ink)}
+.mode button{font-size:25px}.mode small{text-shadow:none;color:var(--ink);background:#fff6e2e6;border-radius:8px;padding:1px 6px;font-weight:900}
+.seg button,.chips button{box-shadow:none;border-width:3px;background:#fff}.chips button[aria-pressed=true],#tray button[aria-pressed=true]{background:var(--ink);color:var(--sun);box-shadow:none}.seg button[aria-pressed=true]{box-shadow:none}
+#clock,.sw,.badge,#mini{border:3px solid var(--ink)}.badge{border-left:10px solid var(--pc)}.pad{border-width:5px;box-shadow:0 0 0 3px var(--ink)}
+.bar i{background:#35a02e}#tray button{box-shadow:0 3px 0 var(--ink)}
+.capy #pick,.capy #sites,.capy #online,.old #pick,.old #sites,.old #online{background:#8fd3ff}
+#pick::before,#sites::before,#online::before{content:"";flex:none;width:100vw;height:14px;margin:-20px 0 14px;background:repeating-linear-gradient(-45deg,#ffc928 0 18px,#2b1a10 18px 36px)}
+.real #pick,.real #sites,.real #online{background:#d9c3a0}
+.new #hud .pad{background:#0004}.new #menu{padding-top:14px}
+@media(min-aspect-ratio:1/1){.new #menu{flex-direction:row;align-items:center;justify-content:space-around}.new #menu>.card{width:min(430px,48vw);max-height:96vh;overflow-y:auto}#menu h1 img{width:min(46vw,620px);max-height:70vh}.old #menu{flex-direction:row;align-items:center;justify-content:space-around}.old #menu>.card{width:min(430px,48vw)}}
+.mode small{font-family:Nunito,sans-serif}.new .chips{flex-wrap:wrap}.new .chips{gap:5px}.new .chips button{padding:4px;font-size:13.5px;border-width:2px}
+.split::after{z-index:-1;content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink)}
+</style></head><body>
+<div id="app">
+<canvas id="c" aria-label="Building site"></canvas>
+
+<div class="scr" id="menu">
+  <div><h1><img src="logo.webp" alt="Capy Dirt" width="1100" height="550"></h1><span class="sub" id="crewline">Dig it, haul it, build it</span></div>
+  <div class="card">
+    <div><b id="pl">Players on this screen</b><div class="seg" id="seg" role="group" aria-labelledby="pl" style="margin-top:6px"></div></div>
+    <div class="mode"><button class="go" id="bTimed">Beat the clock<small>Copy the plan in time</small></button><button class="grass" id="bFree">Free build<small>Make anything you like</small></button></div>
+    <div class="only-new"><b>Where</b><div class="chips" id="places" role="group" aria-label="Location"></div><div class="chips" id="skies" role="group" aria-label="Weather"></div></div>
+    <div class="row"><button class="sun" id="bOnline">Play on more devices</button></div>
+    <div><b>Look</b><div class="chips" id="looks" role="group" aria-label="Look"><button data-look="capy">Capy</button><button data-look="real">Realistic</button><button data-look="retro">Retro</button></div></div>
+    <p class="note" id="keysnote"></p>
+  </div>
+</div>
+
+<div class="scr" id="pick" hidden>
+  <div class="head"><button data-home>Back</button><h2>Pick a build</h2></div>
+  <label class="sw"><input type="checkbox" id="help" checked><span>Helper on: your machine finds the right spot and stops at the right height</span></label>
+  <div class="grid" id="levels"></div>
+</div>
+
+<div class="scr" id="sites" hidden>
+  <div class="head"><button data-home>Back</button><h2>Pick a site</h2></div>
+  <p class="note">Each site saves by itself on this device.</p>
+  <div class="grid" id="slots"></div>
+</div>
+
+<div class="scr" id="online" hidden>
+  <div class="card">
+    <div class="head" style="margin:0"><button id="bLeave">Back</button><h2>Crew play</h2></div>
+    <div id="onA">
+      <p class="note">Open this page on each phone, tablet or computer.<span id="signin"> Each one needs to be signed in to Claude.</span></p>
+      <div class="row" style="margin-top:12px"><button class="go" id="bHost">Start a crew</button></div>
+      <p style="margin:14px 0 6px"><label for="codeIn">Or type the crew code</label></p>
+      <input id="codeIn" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="row" style="margin-top:10px"><button class="sun" id="bJoin">Join crew</button></div>
+    </div>
+    <div id="onB" hidden>
+      <p style="margin:0">Crew code</p><div class="code" id="codeOut"></div>
+      <p id="who" style="margin:10px 0"></p>
+      <div class="row"><button class="go" id="bReady">Pick a game</button></div>
+    </div>
+    <p class="note" id="onMsg" role="status"></p>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <button class="ic" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div id="clock"><div class="big" id="time">0:00</div><div class="bar"><i id="prog"></i></div></div>
+    <button class="ic" id="bZoom" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button class="ic" id="bSnd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M17 9q3 3 0 6"/></svg></button>
+  </div>
+  <button id="mini" aria-label="Show the plan bigger"><canvas width="300" height="200"></canvas>The plan</button>
+  <div id="tray" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="huge" class="big"></div>
+  <button id="skip" class="go" hidden>Start now</button>
+  <div id="ctl"></div>
+</div>
+<div id="over" hidden><div class="card" id="ocard"></div></div>
+
+<div id="loading">Warming up the engines</div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="crew.js"></script>
+<script src="capy3d.js"></script>
+<script src="retro.js"></script>
+<script src="game.js"></script>
+<script src="boot.js"></script>
+</body></html>

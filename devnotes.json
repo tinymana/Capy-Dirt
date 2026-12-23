@@ -1,0 +1,21 @@
+{
+  "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
+  "notes": [
+    { "version": "0.3.0", "date": "2026-12-23", "title": "Welcome to the Capy Club!", "items": [
+      { "tag": "new", "text": "The game is now Capy Dirt, with a new look to match Capy Kart. Capys drive the machines, and the whole gang cheers when you finish." },
+      { "tag": "new", "text": "The duck pond is now a Capy hot spring. Yes, with oranges." },
+      { "tag": "new", "text": "Place a Capy anywhere in free build." },
+      { "tag": "new", "text": "Capy Dirt has its own website." }
+    ] },
+    { "version": "0.2.0", "date": "2026-12-23", "title": "Bigger and wetter", "items": [
+      { "tag": "new", "text": "The excavator and the crane." },
+      { "tag": "new", "text": "5 places to build, with sun, sunset or rain." },
+      { "tag": "new", "text": "4 cameras, with a view from the driver's seat." },
+      { "tag": "improved", "text": "The site is 4 times bigger, with 4 big new builds: a water park, a race track, an island lake and a mountain range." }
+    ] },
+    { "version": "0.1.0", "date": "2026-12-22", "title": "First dig", "items": [
+      { "tag": "new", "text": "Beat the clock with 8 builds, or build anything in free build." },
+      { "tag": "new", "text": "Up to 4 players on one screen or with a crew code. You can still play this version: pick Retro on the title screen." }
+    ] }
+  ]
+}

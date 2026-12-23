@@ -1,171 +1,216 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Dirt Crew</title>
-<meta name="claude:search" content="Dirt Crew is a 3D digging and building game for one to four players. Drive a digger, bulldozer or dump truck, move dirt to match a building plan before the clock runs out, or shape anything in free build. Realistic dirt, machines and weather with driver's seat cameras and five locations, plus a low-poly Retro mode. Also called a dirt mover, bulldozer or construction sandbox game.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
-<style>
-/* One fixed daytime palette in both themes: it is a sunny building site. */
-:root{color-scheme:light;--ink:#3b2314;--paper:#fffaf0;--red:#e8452c;--sun:#ffc928;--sky:#7ed3ea;--dirt:#9c5f35;--grass:#6fb544;--line:#e6d6bd}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--sky);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-h1,h2,h3,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.02;margin:0}
-button,input{font:inherit;color:inherit}
-button{border:0;border-radius:14px;min-height:46px;padding:8px 16px;background:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;touch-action:manipulation}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
-button:focus-visible,input:focus-visible{outline:4px solid #1674d1;outline-offset:2px}
-.go{background:var(--red);color:#fff}.sun{background:var(--sun)}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* screens */
-.scr{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:20px 16px 28px;z-index:5}
-.card{background:var(--paper);border-radius:24px;padding:18px;width:min(460px,100%);box-shadow:0 8px 0 #3b231433}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row>button{flex:1}
-#menu{justify-content:space-between;gap:16px}
-#menu h1{font-size:clamp(64px,19vw,120px);color:var(--sun);text-align:center;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin-top:2vh}
-#menu .sub{display:block;width:max-content;max-width:100%;margin:8px auto 0;background:var(--ink);color:#fff;padding:4px 14px;border-radius:10px;font-size:16px}
-#menu .card>*+*{margin-top:12px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.seg button{padding:0;font:400 24px "Lilita One",sans-serif;box-shadow:inset 0 0 0 3px var(--line)}
-.seg button[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode button{padding:14px 8px;font:400 23px/1.05 "Lilita One",sans-serif}
-.mode small{display:block;font:700 14px/1.25 Nunito;margin-top:5px}
-.grass{background:#3f7d23;color:#fff}
-.note{font-size:14px;margin:0}
-#pick,#sites,#online{background:var(--sky)}
-#pick>*,#sites>*{width:min(900px,100%)}
-.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.head h2{font-size:32px;flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
-.grid button{padding:0 0 10px;overflow:hidden;text-align:left;background:var(--paper)}
-.grid canvas{width:100%;aspect-ratio:3/2;display:block;background:#bfe8f3}
-.grid b,.grid span{display:block;padding:0 12px}.grid b{font:400 20px "Lilita One",sans-serif;margin-top:8px}.grid span{font-size:14px}
-.stars{letter-spacing:2px;color:#c2410c}
-.sw{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:14px;padding:10px 14px}
-.sw input{width:28px;height:28px;accent-color:var(--red);flex:none}
-.code{font:400 46px "Lilita One",sans-serif;text-align:center;letter-spacing:4px;background:var(--sun);border-radius:16px;padding:6px}
-#online .card>*+*{margin-top:12px}
-#codeIn{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font:400 26px "Lilita One",sans-serif;text-transform:uppercase;background:#fff;user-select:text;-webkit-user-select:text}
-/* in game */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
-#hud button,#hud .pad{pointer-events:auto}
-#top{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start}
-.ic{width:46px;padding:0;flex:none;display:grid;place-items:center}
-.ic svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#clock{flex:1;max-width:330px;margin:0 auto;background:var(--paper);border-radius:14px;padding:4px 12px 8px;text-align:center}
-#clock .big{font-size:28px}#clock.low .big{color:var(--red)}
-.bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:#3f7d23;border-radius:9px}
-#mini{position:absolute;left:10px;top:66px;width:112px;padding:0;overflow:hidden;background:var(--paper);min-height:0;font-size:13px;transform-origin:0 0;transition:transform .2s}
-#mini.on{transform:scale(2.4)}#mini canvas{width:100%;display:block;background:#bfe8f3}
-#toast{position:absolute;left:50%;top:128px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:6px 14px;width:max-content;max-width:min(300px,56vw);text-align:center;opacity:0;transition:opacity .2s}
-#toast.on{opacity:1}
-#toast{top:174px}.multi #toast{top:120px}.mt #toast{top:70px}.wait #ctl{visibility:hidden}
-#huge{position:absolute;inset:auto 0 auto 0;top:26%;text-align:center;font-size:clamp(44px,13vw,96px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;padding:0 12px}
-#skip{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);font:400 22px "Lilita One",sans-serif}
-.cl{position:absolute;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
-.cl>div{display:flex;flex-direction:column;gap:8px;align-items:center}
-.pad{width:124px;height:124px;border-radius:50%;background:#fff7;border:4px solid var(--pc);position:relative;touch-action:none;flex:none}
-.pad i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--pc);box-shadow:0 3px 0 #0004}
-.act{width:82px;height:70px;padding:0;font:400 20px "Lilita One",sans-serif;touch-action:none}
-.act.dig{background:#2f7fd6;color:#fff}.act.dump{background:#ff8f1f}.act.put{background:#3f7d23;color:#fff}
-.badge{background:var(--paper);border-left:10px solid var(--pc);padding:4px 10px;min-height:48px;width:124px;text-align:left;font-size:14px;line-height:1.2}
-.badge .bar{height:9px;margin-top:3px}.badge .bar i{background:var(--dirt)}
-.multi .cl{flex-direction:column-reverse;align-items:center;gap:8px}
-.multi .cl>div{flex-direction:row}
-.multi .pad{width:104px;height:104px}.multi .act{width:58px;height:52px;font-size:16px}.multi .badge{width:104px;padding:4px 6px;font-size:13px}
-.multi .cl>div:first-child{flex-direction:column}
-.keys .pad,.keys .act{display:none}
-.kh{display:none;font-size:13px;background:#fffd;border-radius:8px;padding:3px 8px;max-width:190px}.keys .kh{display:block}
-#tray{position:absolute;left:0;right:0;top:66px;display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px;pointer-events:auto;touch-action:pan-x;scrollbar-width:none}
-#tray button{flex:none;font-size:14px;min-height:44px;padding:4px 12px;box-shadow:0 3px 0 #0003}
-#tray button[aria-pressed=true]{background:var(--ink);color:#fff}
-#over{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:6}
-#over .card{text-align:center;max-height:92vh;overflow:auto}#over .card>*+*{margin-top:10px}
-#over h2{font-size:36px}#over .stars{font-size:46px;line-height:1}
-/* new look */
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:0 4px 5px;touch-action:pan-x}
-.chips button{flex:1 0 auto;min-height:44px;padding:4px 12px;font-size:15px;box-shadow:inset 0 0 0 2px var(--line)}
-.chips button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
-.old .only-new,.new .only-old{display:none!important}
-.bigb{color:#a8390a}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--sky);z-index:9;font:400 34px "Lilita One",sans-serif}
-.new #pick,.new #sites,.new #online{background:#d9c3a0}
-.new #hud .pad{background:#0004}.new #menu{padding-top:14px}
-@media(min-aspect-ratio:1/1){.new #menu{flex-direction:row;align-items:center;justify-content:space-around}.new #menu>.card{width:min(430px,48vw);max-height:96vh;overflow-y:auto}.new #menu h1{font-size:clamp(56px,11vw,130px);max-width:5ch;margin-inline:auto}}
-.mode small{font-family:Nunito,sans-serif}.new .chips{flex-wrap:wrap}.new .chips button{padding:4px 6px;font-size:14px}
-.split::after{z-index:-1;content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink)}
-</style></head><body>
-<div id="app">
-<canvas id="c" aria-label="Building site"></canvas>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Capy Dirt: Dig it. Haul it. Build it!</title>
+  <meta name="description" content="A capybara construction game for families. Drive a digger, bulldozer, dump truck, excavator or crane, copy the plan before the clock runs out, or build anything you like. Up to 4 players, free in your browser, from Tiny Mana Studios." />
+  <meta name="theme-color" content="#2b1a10" />
+  <meta property="og:title" content="Capy Dirt" />
+  <meta property="og:description" content="Dig it. Haul it. Build it! A capybara construction game for up to 4 players, free in your browser." />
+  <meta property="og:image" content="assets/og-image.jpg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="nav-brand" href="#top" aria-label="Capy Dirt home"><img src="assets/logo.webp" alt="" width="100" height="50" /></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how">How to play</a>
+      <a href="#machines">Machines</a>
+      <a href="#places">Places</a>
+      <a href="#together">Play together</a>
+      <a href="#crew">Crew</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#devnotes">Dev notes</a>
+    </nav>
+    <a class="btn btn-mango btn-sm" href="play/">Play now</a>
+  </header>
 
-<div class="scr" id="menu">
-  <div><h1>Dirt Crew</h1><span class="sub" id="crewline">Dig it, haul it, build it</span></div>
-  <div class="card">
-    <div><b id="pl">Players on this screen</b><div class="seg" id="seg" role="group" aria-labelledby="pl" style="margin-top:6px"></div></div>
-    <div class="mode"><button class="go" id="bTimed">Beat the clock<small>Copy the plan in time</small></button><button class="grass" id="bFree">Free build<small>Make anything you like</small></button></div>
-    <div class="only-new"><b>Where</b><div class="chips" id="places" role="group" aria-label="Location"></div><div class="chips" id="skies" role="group" aria-label="Weather"></div></div>
-    <div class="row"><button class="sun" id="bOnline">Play on more devices</button><button id="bLook"><span class="only-new">Retro mode</span><span class="only-old">New look</span></button></div>
-    <p class="note" id="keysnote"></p>
-  </div>
-</div>
-
-<div class="scr" id="pick" hidden>
-  <div class="head"><button data-home>Back</button><h2>Pick a build</h2></div>
-  <label class="sw"><input type="checkbox" id="help" checked><span>Helper on: your machine finds the right spot and stops at the right height</span></label>
-  <div class="grid" id="levels"></div>
-</div>
-
-<div class="scr" id="sites" hidden>
-  <div class="head"><button data-home>Back</button><h2>Pick a site</h2></div>
-  <p class="note">Each site saves by itself on this device.</p>
-  <div class="grid" id="slots"></div>
-</div>
-
-<div class="scr" id="online" hidden>
-  <div class="card">
-    <div class="head" style="margin:0"><button id="bLeave">Back</button><h2>Crew play</h2></div>
-    <div id="onA">
-      <p class="note">Open this page on each phone, tablet or computer.<span id="signin"> Each one needs to be signed in to Claude.</span></p>
-      <div class="row" style="margin-top:12px"><button class="go" id="bHost">Start a crew</button></div>
-      <p style="margin:14px 0 6px"><label for="codeIn">Or type the crew code</label></p>
-      <input id="codeIn" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <div class="row" style="margin-top:10px"><button class="sun" id="bJoin">Join crew</button></div>
+  <section class="hero">
+    <h1 class="hero-h"><img class="hero-art" src="assets/art-crew.webp" alt="Capy Dirt: four capybaras in hard hats on a busy building site with a dump truck, a loader, an excavator and a set of blueprints" width="1672" height="941" /></h1>
+    <div class="hero-inner">
+      <p class="tagline">Dig it. Haul it. Build it!</p>
+      <p class="lede">The Capy Club needs builders. Hop in a digger, scoop up some dirt and turn an empty lot into a castle, a race track or a capybara hot spring. Race the clock with your crew, or take your time and make whatever you like.</p>
+      <div class="hero-cta">
+        <a class="btn btn-mango" href="play/">▶ Play now</a>
+        <button class="btn btn-lime" id="play-here" type="button">Play here</button>
+      </div>
+      <p class="hero-meta"><span class="pill">Free · phone, tablet and computer</span><span id="latest-version" class="latest"></span></p>
     </div>
-    <div id="onB" hidden>
-      <p style="margin:0">Crew code</p><div class="code" id="codeOut"></div>
-      <p id="who" style="margin:10px 0"></p>
-      <div class="row"><button class="go" id="bReady">Pick a game</button></div>
+  </section>
+
+  <section class="play-panel" id="play" hidden>
+    <div class="play-head">
+      <h2>The site is open</h2>
+      <div class="play-actions">
+        <button class="btn btn-lime btn-sm" id="fullscreen" type="button">⛶ Full screen</button>
+        <button class="btn btn-lime btn-sm" id="close-game" type="button">✕ Close</button>
+      </div>
     </div>
-    <p class="note" id="onMsg" role="status"></p>
-  </div>
-</div>
+    <div class="game-frame"></div>
+    <p class="fineprint">On a keyboard: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to drive, <kbd>Q</kbd> to dig, <kbd>E</kbd> to dump, <kbd>T</kbd> to swap machines, <kbd>C</kbd> to change camera.</p>
+  </section>
 
-<div id="hud" hidden>
-  <div id="top">
-    <button class="ic" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-    <div id="clock"><div class="big" id="time">0:00</div><div class="bar"><i id="prog"></i></div></div>
-    <button class="ic" id="bZoom" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></button>
-    <button class="ic" id="bSnd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M17 9q3 3 0 6"/></svg></button>
-  </div>
-  <button id="mini" aria-label="Show the plan bigger"><canvas width="300" height="200"></canvas>The plan</button>
-  <div id="tray" hidden></div>
-  <div id="toast" role="status"></div>
-  <div id="huge" class="big"></div>
-  <button id="skip" class="go" hidden>Start now</button>
-  <div id="ctl"></div>
-</div>
-<div id="over" hidden><div class="card" id="ocard"></div></div>
+  <div class="stripe" aria-hidden="true"></div>
 
-<div id="loading">Warming up the engines</div>
-</div>
-<script src="vendor/three.min.js"></script>
-<script src="vendor/supabase.js"></script>
-<script src="crew.js"></script>
-<script src="retro.js"></script>
-<script src="game.js"></script>
-<script src="boot.js"></script>
-</body></html>
+  <section id="how">
+    <div class="section-head">
+      <span class="eyebrow">How to play</span>
+      <h2>Copy the plan</h2>
+      <p class="section-lede">12 builds to master, each with 3 stars to earn. The helper lines up your shovel and stops at the right height, so little builders can join in. Turn it off for a real challenge.</p>
+    </div>
+    <div class="phone-row">
+      <img src="assets/ph0.webp" alt="The title screen, with the number of players, two game modes, five places and three kinds of weather" loading="lazy" width="390" height="780" />
+      <img src="assets/ph2.webp" alt="Picking a build: heart garden, capy hot spring, sledding hill, winding river, smiley face or castle" loading="lazy" width="390" height="780" />
+      <img src="assets/ph1.webp" alt="An excavator in front of a half-finished castle, with blue arrows to dig and orange arrows to fill" loading="lazy" width="390" height="780" />
+    </div>
+    <div class="shots" style="margin-top:44px">
+      <div class="mode-card mango"><b>1. See the plan</b><span>The finished build appears on your site for a few seconds. Take a good look!</span></div>
+      <div class="mode-card sky"><b>2. Follow the arrows</b><span>Blue arrows mean dig. Orange arrows mean fill. Grab more dirt from the big piles.</span></div>
+      <div class="mode-card mango"><b>3. Beat the clock</b><span>Get every bit of dirt in place and watch your build come to life.</span></div>
+    </div>
+    <div class="solo">
+      <img src="assets/spring.webp" alt="Four capybaras soaking in a finished hot spring with oranges on their heads while a duck paddles past" loading="lazy" width="1200" height="675" />
+      <div>
+        <span class="eyebrow">Free build</span>
+        <h3>Or make anything you like</h3>
+        <p>No clock, no plan. Shape hills and valleys, fill holes with water, pave roads and plant trees. Add houses, towers, fences and capys. You get 4 sites, and each one saves by itself on your device.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="race" id="machines">
+    <div class="section-head">
+      <span class="eyebrow">Machines</span>
+      <h2>Climb in</h2>
+      <p class="section-lede">Swap machines any time. Every one has a job it does best.</p>
+    </div>
+    <img class="wide" src="assets/art-digger.webp" alt="A laughing capybara in a hard hat tips a bucket of dirt from an excavator" loading="lazy" width="1672" height="941" />
+    <div class="shots five">
+      <figure class="shot"><img src="assets/mach0.webp" alt="A yellow digger with a bucket of dirt" loading="lazy" width="720" height="405" /><div><h3>Digger</h3><p>Quick and precise. Great for finishing touches.</p></div></figure>
+      <figure class="shot"><img src="assets/mach1.webp" alt="A yellow bulldozer pushing dirt" loading="lazy" width="720" height="405" /><div><h3>Bulldozer</h3><p>A wide blade that moves 3 spots at once.</p></div></figure>
+      <figure class="shot"><img src="assets/mach2.webp" alt="A yellow dump truck" loading="lazy" width="720" height="405" /><div><h3>Dump truck</h3><p>Hauls the most. Friends can fill it up for you.</p></div></figure>
+      <figure class="shot"><img src="assets/mach3.webp" alt="A yellow excavator with its arm out" loading="lazy" width="720" height="405" /><div><h3>Excavator</h3><p>A long arm for digging without driving in.</p></div></figure>
+      <figure class="shot"><img src="assets/mach4.webp" alt="A yellow crane with a grab bucket" loading="lazy" width="720" height="405" /><div><h3>Crane</h3><p>Reaches right over the moat with a giant grab.</p></div></figure>
+    </div>
+    <div class="solo">
+      <img src="assets/cab.webp" alt="The view from the driver's seat of an excavator, with two joysticks, a load screen and a bobblehead capy" loading="lazy" width="1200" height="700" />
+      <div>
+        <span class="eyebrow">4 cameras</span>
+        <h3>Sit in the driver's seat</h3>
+        <p>Watch from the sky, follow behind, pull back wide or climb into the cab. Work the joysticks, keep an eye on your load, and say hi to the bobblehead.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="places">
+    <div class="section-head">
+      <span class="eyebrow">Places</span>
+      <h2>Build anywhere</h2>
+      <p class="section-lede">Pick a place, then pick the weather: sunny, sunset or rain.</p>
+    </div>
+    <div class="shots">
+      <figure class="shot"><img src="assets/place0.webp" alt="A castle with a moat among green hills" loading="lazy" width="720" height="405" /><div><h3>Open land</h3><p>Green hills and plenty of room.</p></div></figure>
+      <figure class="shot"><img src="assets/place1.webp" alt="The crew cheering beside a race track in the city" loading="lazy" width="720" height="405" /><div><h3>City</h3><p>A busy lot between the towers.</p></div></figure>
+      <figure class="shot"><img src="assets/place2.webp" alt="A pyramid in the desert with a crane beside it" loading="lazy" width="720" height="405" /><div><h3>Desert</h3><p>Red cliffs, cactus and a pyramid to build.</p></div></figure>
+      <figure class="shot"><img src="assets/place3.webp" alt="A snowy sledding hill with capybaras on sleds" loading="lazy" width="720" height="405" /><div><h3>Snow</h3><p>Pile it high, then go sledding.</p></div></figure>
+      <figure class="shot"><img src="assets/place4.webp" alt="An island in a round lake by the sea" loading="lazy" width="720" height="405" /><div><h3>Beach</h3><p>Dig a lake with your own island.</p></div></figure>
+      <figure class="shot"><img src="assets/rain.webp" alt="A volcano in the city in the rain, with puddles on the ground" loading="lazy" width="1200" height="675" /><div><h3>Rainy day</h3><p>Puddles outside, wipers on inside.</p></div></figure>
+    </div>
+  </section>
+
+  <section class="race" id="together">
+    <div class="section-head">
+      <span class="eyebrow">Multiplayer</span>
+      <h2>Bring your crew</h2>
+      <p class="section-lede">Up to 4 players on the same site. One digs, one hauls, one dozes, one runs the crane. The bigger the crew, the shorter the clock.</p>
+    </div>
+    <div class="race-grid">
+      <img class="race-main" src="assets/split.webp" alt="Four players on one screen, each with their own view and their own color machine" loading="lazy" width="1200" height="700" />
+      <div class="race-side">
+        <div class="mode-card mango"><b>🎮 One screen</b><span>Share a tablet, a keyboard or game controllers. Ride along behind your machine and the screen splits so everyone gets their own view.</span></div>
+        <div class="mode-card sky"><b>📱 Your own device</b><span>Start a crew, read out the crew code, and everyone joins from their own phone, tablet or computer.</span></div>
+        <ul class="ticks">
+          <li><b>Real teamwork.</b> Tip your bucket into a friend's dump truck.</li>
+          <li><b>No accounts, no chat.</b> Just a crew code.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="crew" id="crew">
+    <div class="section-head">
+      <span class="eyebrow">The crew</span>
+      <h2>Hard hats on</h2>
+      <p class="section-lede">Capy and the gang from Capy Kart turn up to cheer when you finish a build.</p>
+    </div>
+    <div class="crew-grid">
+      <figure><img src="assets/crew0.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Capy</b><span>The boss. Never in a hurry.</span></figcaption></figure>
+      <figure><img src="assets/crew1.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Ollie</b><span>Otter. Tests every pond.</span></figcaption></figure>
+      <figure><img src="assets/crew2.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Maple</b><span>Red panda. First up the hill.</span></figcaption></figure>
+      <figure><img src="assets/crew3.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Lottie</b><span>Axolotl. Loves a good moat.</span></figcaption></figure>
+      <figure><img src="assets/crew4.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Kobi</b><span>Koala. Plants all the trees.</span></figcaption></figure>
+      <figure><img src="assets/crew5.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Ribbit</b><span>Frog. Happiest in the rain.</span></figcaption></figure>
+      <figure><img src="assets/crew6.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Pip</b><span>Penguin. In charge of snow.</span></figcaption></figure>
+      <figure><img src="assets/crew7.webp" alt="" loading="lazy" width="320" height="320" /><figcaption><b>Puddles</b><span>Duck. Moves in when it's done.</span></figcaption></figure>
+    </div>
+    <p class="looks">Want a different look? Switch the whole game to <b>Realistic</b> or <b>Retro</b> on the title screen.</p>
+  </section>
+
+  <section class="roadmap" id="roadmap">
+    <div class="section-head">
+      <span class="eyebrow">Coming up</span>
+      <h2>Roadmap</h2>
+    </div>
+    <div class="road">
+      <div class="lane done"><h3>Out now</h3><ul>
+        <li>12 builds and free build</li>
+        <li>5 machines, 5 places, 3 kinds of weather</li>
+        <li>4 cameras, with a driver's seat view</li>
+        <li>Up to 4 players on one screen or with a crew code</li>
+      </ul></div>
+      <div class="lane next"><h3>Next</h3><ul>
+        <li>Capy Dirt music and engine sounds</li>
+        <li>Pick your own capy and hard hat</li>
+        <li>More builds</li>
+      </ul></div>
+      <div class="lane later"><h3>Later</h3><ul>
+        <li>Make a plan for your friends to copy</li>
+        <li>Best times for every build</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="devnotes" id="devnotes">
+    <div class="section-head">
+      <span class="eyebrow">What changed</span>
+      <h2>Dev notes</h2>
+    </div>
+    <div class="note-filters" role="group" aria-label="Filter notes">
+      <button class="chip on" data-tag="all" type="button">All</button>
+      <button class="chip" data-tag="new" type="button">New</button>
+      <button class="chip" data-tag="improved" type="button">Improved</button>
+      <button class="chip" data-tag="fixed" type="button">Fixed</button>
+    </div>
+    <div id="notes" class="notes"><p class="fineprint">Loading…</p></div>
+  </section>
+
+  <section class="final-cta">
+    <div class="final-bg" aria-hidden="true"><img src="assets/art-sunset.webp" alt="" loading="lazy" /></div>
+    <div class="final-inner">
+      <a class="btn btn-mango" href="play/">▶ Play Capy Dirt</a>
+      <p class="fineprint">Tip: on a phone or tablet, add it to your home screen and it opens full screen like an app.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <img src="assets/tinymana.webp" alt="Tiny Mana Studios" width="1200" height="307" />
+    <p>© 2026 Tiny Mana Studios. Capy Dirt is an original game; all characters and art are our own. A <a href="https://capyclub.games">Capy Club</a> game.</p>
+    <p class="fineprint">No ads, no accounts and nothing to buy. Stars and sites are saved on your own device. Crews keep nothing once you leave: no names, no emails, no chat.</p>
+  </footer>
+  <script src="main.js" defer></script>
+</body>
+</html>
