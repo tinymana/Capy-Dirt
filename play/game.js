@@ -595,7 +595,7 @@ function step(dt){T0+=dt;const t=T0;uT.value=t%600;size();$('hud').classList.tog
    if(timed()){if(!S.keep)S.tl=Math.max(0,S.tl-dt);const e=err(),boss=!net.on||net.host;$('prog').style.width=pct()*100+'%';const s=Math.ceil(S.tl);$('time').textContent=S.keep?Math.floor(pct()*100)+'% built':`${s/60|0}:${String(s%60).padStart(2,0)}`;$('clock').classList.toggle('low',s<=15&&!S.keep);if(s<=10&&s!==lastSec&&!S.keep){lastSec=s;if(s)tone(660,.08,'square',.06)}
     if(boss&&(!e||!S.keep&&S.tl<=0))finish()}
    else if((saveT+=dt)>3){saveT=0;save()}}
-  else if(S.phase==='plan'){const s=Math.ceil(S.tl);$('time').textContent=`${s/60|0}:${String(s%60).padStart(2,0)}`;$('prog').style.width='0'}}
+  else if(S.phase==='plan'||S.phase==='count'){const s=Math.ceil(S.tl);$('time').textContent=`${s/60|0}:${String(s%60).padStart(2,0)}`;$('prog').style.width='0'}}
  net.tick(dt);
  const src=S.phase==='plan'?T:H,e=1-Math.exp(-dt*(S.phase==='plan'||S.phase==='count'?4:14));for(let k=0;k<C;k++)vis[k]+=(src[k]-vis[k])*e;paint();
  for(const[k,o]of itemM)o.position.y=groundY(cx(k),cz(k));if(trkDirty&&(trkT+=dt)>.09){trkT=0;trkDirty=0;tTrk.needsUpdate=true}
@@ -605,7 +605,11 @@ function step(dt){T0+=dt;const t=T0;uT.value=t%600;size();$('hud').classList.tog
  mark.forEach((m,i)=>{m.material.depthTest=cm===2;const p=me[i];m.visible=false;if(!p||!live())return;let k=-1;if(timed()&&S.help)k=(p.v!==2&&p.load<VEH[p.v].cap&&targets(p,-1)[0])??-1,k=k===false||k<0?(p.load&&targets(p,1)[0])||-1:k;else k=cellAt(...ahead(p));if(k>=0){m.visible=true;m.material.color.set(COL[p.c]);m.position.set(cx(k),groundY(cx(k),cz(k))+.1,cz(k))}});
  arrows(timed()&&(live()||S.phase==='count'),t);bitsTick(dt);deco.children.forEach(o=>o.userData.go?.(t));waterN.offset.set(t*.012,t*.017);tDt=dt}
 let tDt=.016,slow=0;
-function frame(n){if(ctx.signal.aborted)return;requestAnimationFrame(frame);const raw=(n-last)/1000||.016,dt=Math.min(.05,raw);last=n;step(dt);draw(dt,T0);
+/* Game time follows real time in small steps, even at a low frame rate. */
+function advance(n){let left=Math.min(2,Math.max(0,(n-last)/1000)||.016);last=n;while(left>.0001){const d=Math.min(.05,left);step(d);left-=d}}
+/* A hidden tab or locked screen stops drawing; keep the crew's clock and the connection going as long as the device allows. */
+const beat=setInterval(()=>{if(ctx.signal.aborted)return clearInterval(beat);const n=performance.now();if(!window.__test&&document.hidden&&net.on&&n-last>200)advance(n)},250);
+function frame(n){if(ctx.signal.aborted)return;requestAnimationFrame(frame);const raw=(n-last)/1000||.016,dt=Math.min(.05,raw);advance(n);draw(dt,T0);
  /* keep it smooth on slower phones by drawing fewer pixels */
  slow=raw>.036&&raw<.5?slow+raw:Math.max(0,slow-raw*.7);if(slow>2.5&&PR>.8){PR=Math.max(.8,PR*.8);slow=0;W=0}}
 
