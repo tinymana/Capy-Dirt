@@ -30,7 +30,8 @@ const LEVELS=[
  {n:'Water park',big:1,water:1,f:(x,z)=>Math.abs(x+8)<4&&Math.abs(z)<5?-2:hy(x-6,z-6)<3.5?-1:peak(x,z,7,-5,5,1)},
  {n:'Race track',big:1,f:(x,z)=>{const[d,a]=track(x,z);return d>1.45?0:Math.abs(Math.abs(a)-PI/2)<.1?3:Math.abs(Math.abs(a)-PI/2)<.24?2:1}},
  {n:'Island lake',big:1,water:1,f:(x,z)=>{const r=hy(x,z*1.15);return r<1.6?3:r<3?1:r<8.6?-2:r<9.6?-1:0}},
- {n:'Mountain range',big:1,f:(x,z)=>Math.max(peak(x,z,-8,1,6,1.05),peak(x,z,0,-2,8,1.35),peak(x,z,8,2,5,1))}];
+ {n:'Mountain range',big:1,f:(x,z)=>Math.max(peak(x,z,-8,1,6,1.05),peak(x,z,0,-2,8,1.35),peak(x,z,8,2,5,1))},
+ {n:'Playground',f:(x,z)=>{const r=hy(x,z);return r<5.7?-1:r<6.7?1:peak(x,z,8.4,-6.6,4,1.1)}}];
 LEVELS.forEach(l=>{l.t=new Int8Array(C);for(let k=0;k<C;k++)l.t[k]=l.f(cx(k),cz(k));l.work=l.t.reduce((s,v)=>s+Math.abs(v),0);l.up=l.t.reduce((s,v)=>s+v,0)>0});
 const limit=(l,n)=>Math.round((45+l.work*.95)*[1,1,.72,.58,.5][n]/5)*5;
 
@@ -355,6 +356,22 @@ function decorate(l){deco.clear();if(l==null)return;const L=LEVELS[l],at=(o,x,z,
  if(l===8){for(let k=0;k<C;k++)if(!L.t[k]&&Math.abs(cx(k))<13&&Math.abs(cz(k))<10.5)surf[k]=3;const s=grp();for(let i=0;i<12;i++){const a=i*.42;box(s,.62,.06,.62,'#1d8fc4',1.5*Math.cos(a)-.2,2.5-i*.2,1.5*Math.sin(a)+.6).rotation.y=-a}at(s,7,-5);for(let i=0;i<5;i++){const g=grp(),r=put(g,geo('fl',()=>{const q=new THREE.TorusGeometry(.34,.13,12,26);q.rotateX(PI/2);return q}),['#d6336c','#e8c34a','#e8661a','#2b7a3c','#fff'][i]);rider(g,i,-.12,.52);at(g,-8,0,-.14).userData.go=t=>{g.position.x=-8+Math.sin(t*.4+i*1.3)*2.8;g.position.z=Math.cos(t*.3+i*2)*3.8}}for(let i=0;i<5;i++){const u=grp();cyl(u,.02,.02,1.4,'#eee',0,.7,0,8);cyl(u,.02,.75,.3,['#b3261c','#1d5796','#e0a012'][i%3],0,1.45,0,10,'matte');at(u,-13,-4+i*2)}}
  if(l===9){for(let k=0;k<C;k++)if(L.t[k])surf[k]=2;else if(hy(cx(k)/18,cz(k)/12)<1)surf[k]=1;['#b3261c','#1d5796','#e0a012','#e6e6e2'].forEach((c,i)=>{const g=meshOf(baked['car'+c]??=carGeos(c));at(g,0,0,0,.62).userData.go=t=>{const a=t*(.5+i*.025)+i*.5,r=1+(i%2-.5)*.075,x=Math.cos(a)*13*r,z=Math.sin(a)*8*r,h=Math.atan2(-Math.sin(a)*13,Math.cos(a)*8);g.position.set(x,groundY(x,z),z);const s=Math.sin(h)*.5,q=Math.cos(h)*.5;g.rotation.set(Math.atan2(groundY(x-s,z-q)-groundY(x+s,z+q),1),h,0,'YXZ')}});[[0,0],[-5,1],[5,-1]].forEach(p=>at(model(1),...p,0,1.8))}
  if(l===10){at(meshOf(baked.palm??=palmGeos()),-.6,-.5,1.3,1.3);crowd(0,.7,.4,.3,.8,1.45);for(let k=0;k<C;k++){const r=hy(cx(k),cz(k)*1.15);if(r<3)surf[k]=3;else if(r>9.6&&r<13)surf[k]=1}for(let i=0;i<3;i++){const g=duck('#f3f1ea');at(g,0,0,-.2).userData.go=t=>{const a=t*.22+i*2.1;g.position.x=Math.cos(a)*6.4;g.position.z=Math.sin(a)*5.4;g.rotation.y=-a}}for(let i=0;i<9;i++)at(model(i%2+1),Math.cos(i*.7)*11.5,Math.sin(i*.7)*10.4,0,1.8)}
+ if(l===12){for(let k=0;k<C;k++){const x=cx(k),z=cz(k),q=hy(x,z);if(q<5.7)surf[k]=3;else if(q<14&&Math.abs(x)<12)surf[k]=1}
+  const W='#c07a3e',D='#9a5a2a',TL='#22c3b5',Y0=-.5,p=grp(),beam=(g,a,b,t,c=W)=>{const A=V3(...a),B=V3(...b),v=B.clone().sub(A),m=box(g,t,v.length(),t,c,0,0,0,'wood');m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V3(0,1,0),v.normalize());return m};
+  for(const x of[-1,1])for(const z of[-1,1])beam(p,[x,0,z],[x,3,z],.2);for(const z of[-1,1])beam(p,[-2.9,0,z],[-2.9,2.1,z],.2);
+  box(p,2.2,.14,2.2,W,0,1.5,0,'wood');box(p,2,.14,2.2,D,-1.95,1.1,0,'wood');
+  for(const s of[-1,1]){const f=box(p,1.75,.1,2.7,'#d8452f',s*.68,3.42,0,'matte');f.rotation.z=-s*.72;const f2=box(p,1.78,.06,2.8,'#b83522',s*.7,3.36,0,'matte');f2.rotation.z=-s*.72}
+  for(const z of[-1,1])for(const y of[1.45,1.95])beam(p,[-2.9,y,z],[-1,y,z],.09,D);for(const y of[1.45,1.95])beam(p,[-2.9,y,-1],[-2.9,y,1],.09,D);for(const y of[1.95,2.35])beam(p,[-1,y,-1],[1,y,-1],.09,D);
+  const S0=[1.62,1.05],S1=[.62,2.6],S2=[.16,3.7];for(const[a,b]of[[S0,S1],[S1,S2]]){const L2=Math.hypot(a[0]-b[0],a[1]-b[1]),an=Math.atan2(a[0]-b[0],b[1]-a[1]);for(const[w,h,x,dy]of[[1,.08,0,0],[.09,.3,-.5,.12],[.09,.3,.5,.12]]){const m=box(p,w,h,L2+.08,TL,x,(a[0]+b[0])/2+dy,(a[1]+b[1])/2);m.rotation.x=an}}
+  const cw=box(p,1.7,.1,2.1,'#d9a05c',1.62,.76,0,'wood');cw.rotation.set(0,PI/2,0);cw.rotation.order='YXZ';cw.rotation.x=.92;[[1.2,1.3,-.5],[1.45,1.05,.35],[1.75,.7,-.3],[2,.38,.45],[1.35,1.2,.05],[1.95,.5,-.65]].forEach(([x,y,z],i)=>ball(p,.12,['#ffc928','#e8473c','#2a8ff0','#3cb862'][i%4],x,y+.03,z));
+  for(const x of[-.3,.3])beam(p,[-1.95+x,0,-1.75],[-1.95+x,1.15,-1.05],.06,'#f0e2c4');for(let i=0;i<4;i++)beam(p,[-2.3,.2+i*.25,-1.63+i*.15],[-1.6,.2+i*.25,-1.63+i*.15],.06,'#f0e2c4');
+  at(p,-1.6,-.9,Y0,1);
+  const sl=grp();rider(sl,0,0,.5);at(sl,-1.6,0,0).userData.go=t=>{const q=(t*.32)%1,u=Math.min(1,q*1.5),a=u<.68?u/.68:1,b=u<.68?0:(u-.68)/.32;sl.position.set(-1.6,Y0+(u<.68?lerp(S0[0],S1[0],a):lerp(S1[0],S2[0],b))+.12,-.9+(u<.68?lerp(S0[1],S1[1],a):lerp(S1[1],S2[1],b)));sl.rotation.x=u<.68?.45:u<1?.25:0;if(q>.67)sl.position.y+=Math.abs(Math.sin((q-.67)*28))*.25};
+  const w=grp();for(const x of[-1.65,1.65])for(const z of[-1,1])beam(w,[x,0,z*.95],[x*.96,2.45,z*.08],.18);beam(w,[-1.85,2.45,0],[1.85,2.45,0],.2);at(w,3.1,-1.2,Y0);
+  [-.72,.72].forEach((x,i)=>{const s=grp();for(const e of[-.28,.28])beam(s,[e,0,0],[e,-1.75,0],.035,'#f4e8cf');box(s,.72,.08,.34,'#2a8ff0',0,-1.78,0);rider(s,i+2,-1.74,.46);at(s,3.1+x,-1.2,Y0+2.4).userData.go=t=>{s.rotation.x=Math.sin(t*2+i*1.4)*.62}});
+  crowd(0,-3.4,8.4,.2);crowd(1,.6,8.6,0,.8);crowd(3,2.6,8.4,-.2,.8);crowd(5,8.4,-6.6,-.6,.8,top(8.5,-6.6)-.42);
+  [[-8.5,-6.5],[-10,1.5],[-6,-9.5],[9.5,5.5]].forEach((q,i)=>at(CP?meshOf(baked.palm??=palmGeos()):model(1),...q,0,1.5+i%2*.3));[[-7.6,4.8],[-8.6,3.6],[7.8,3.4],[5.4,7.2],[-5.2,-7],[3.6,-8.4]].forEach(q=>at(model(3),...q,0,1.3));
+  for(let i=-10;i<=10;i++)at(model(6),i,-11.2);at(model(4),-9.6,-13.6,0,3)}
  if(l===11){for(let k=0;k<C;k++)if(L.t[k]>3)surf[k]=4;else if(L.t[k]<2&&Math.abs(cx(k))<16&&Math.abs(cz(k))<9)surf[k]=1;at(model(5),0,-2,top(.1,-2.1));const r=srand(5);for(let i=0;i<26;i++){const x=(r()-.5)*28,z=(r()-.5)*15,k=cellAt(x,z);if(k>=0&&L.t[k]<2)at(model(2),x,z,L.t[k]*STEP,1.2+r()*.7)}}}
 
 if(window.DIRT_WEB)$('signin')?.remove();

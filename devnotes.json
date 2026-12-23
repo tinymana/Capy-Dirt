@@ -1,6 +1,9 @@
 {
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
+    { "version": "0.4.0", "date": "2026-12-23", "title": "Playground time", "items": [
+      { "tag": "new", "text": "Build 13: the playground! Finish it and the crew takes over the slide and the swings." }
+    ] },
     { "version": "0.3.0", "date": "2026-12-23", "title": "Welcome to the Capy Club!", "items": [
       { "tag": "new", "text": "The game is now Capy Dirt, with a new look to match Capy Kart. Capys drive the machines, and the whole gang cheers when you finish." },
       { "tag": "new", "text": "The duck pond is now a Capy hot spring. Yes, with oranges." },
