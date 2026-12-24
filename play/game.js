@@ -453,7 +453,7 @@ const TRAY=[['Tree','item',1],['Pine','item',2],['Flowers','item',3],['House','i
 $('tray').innerHTML=TRAY.map((t,i)=>`<button data-i="${i}" aria-pressed="${!i}">${t[0]}</button>`).join('');
 $('tray').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;stamp={k:TRAY[i][1],v:TRAY[i][2]};[...$('tray').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==i))};
 const KEYS=[['KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','KeyR','KeyT','WASD drive, Q dig, E dump','R place'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Comma','Period','Slash','Quote','Arrows drive, < dig, > dump','/ place'],['KeyI','KeyK','KeyJ','KeyL','KeyU','KeyO','KeyP','KeyY','IJKL drive, U dig, O dump','P place'],['Numpad8','Numpad5','Numpad4','Numpad6','Numpad7','Numpad9','NumpadAdd','Numpad0','Number pad 8456, 7 dig, 9 dump','+ place']];
-const down=new Set();
+const down=new Set();document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||S.phase==='menu')return;if(/^(Arrow|Space|Slash|Quote)/.test(e.code))e.preventDefault();if(!e.repeat){me.forEach((p,i)=>{if(KEYS[i][7]===e.code)swap(p)});if(e.code==='KeyC'&&S.phase==='play')nextCam()}down.add(e.code)});
 addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>{down.clear();me.forEach(p=>p.in={})});
 const swap=p=>{setVeh(p,(p.v+1)%VEH.length);tone(400,.1,'square',.06,0,600)};
@@ -461,7 +461,7 @@ let touchy=matchMedia('(pointer:coarse)').matches;
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;$('hud').classList.remove('keys')}},true);
 function controls(){const c=$('ctl'),n=me.length;c.innerHTML='';$('hud').classList.toggle('multi',n>1);$('hud').classList.toggle('mt',n>1&&timed());$('hud').classList.toggle('split',n>1&&(cm===1||cm===2));$('hud').classList.toggle('keys',!touchy);
  me.forEach((p,i)=>{const d=document.createElement('div');d.className='cl';d.style.setProperty('--pc',COL[p.c]);
-  d.style.cssText+=n===1?';left:14px;right:14px;bottom:20px':`;${i%2?'right':'left'}:12px;${i>1?'top:184px':'bottom:14px'}`;
+  d.style.cssText+=n===1?';left:14px;right:14px;bottom:20px':`;${i%2?'right':'left'}:12px;${i>1?'top:var(--ct,184px)':'bottom:14px'}`;
   d.innerHTML=`<div><button class="badge" aria-label="Change machine"><b></b><div class="bar"><i></i></div></button><div class="pad"><i></i></div></div><div><span class="kh"></span>${timed()?'':'<button class="act put">Place</button>'}<button class="act dig">Dig</button><button class="act dump">Dump</button></div>`;
   d.querySelector('.kh').textContent=KEYS[i][8]+(timed()?'':', '+KEYS[i][9])+'. '+KEYS[i][7].replace('Key','').replace('Quote',"'").replace('Numpad','')+' swaps machine';
   p.ui={b:d.querySelector('.badge b'),bar:d.querySelector('.badge i')};d.querySelector('.badge').onclick=()=>swap(p);

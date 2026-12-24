@@ -1,6 +1,25 @@
 {
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
+    {
+      "version": "0.4.1",
+      "date": "2026-12-24",
+      "title": "Made for iPad",
+      "items": [
+        {
+          "tag": "improved",
+          "text": "Much bigger buttons on iPad, made for small hands."
+        },
+        {
+          "tag": "improved",
+          "text": "More room for four players on an iPad mini."
+        },
+        {
+          "tag": "fixed",
+          "text": "Pinching the screen no longer zooms the game by accident."
+        }
+      ]
+    },
     { "version": "0.4.0", "date": "2026-12-23", "title": "Playground time", "items": [
       { "tag": "new", "text": "Build 13: the playground! Finish it and the crew takes over the slide and the swings." },
       { "tag": "improved", "text": "The clock keeps time on slower devices, and your crew keeps going if the crew boss switches away for a moment." },
